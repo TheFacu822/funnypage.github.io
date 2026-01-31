@@ -1,0 +1,313 @@
+/* ================= VARIABLES & SETUP ================= */
+:root {
+    --bg-color: #050505;           /* Negro profundo, casi apagado */
+    --term-green: #afcfa5;         /* Verde fósforo viejo/deslavado */
+    --term-dim: #4a5a45;           /* Verde apagado para elementos inactivos */
+    --alert-red: #8f1d1d;          /* Rojo sangre seca/alerta */
+    --text-shadow: 0 0 2px rgba(175, 207, 165, 0.4); /* Brillo CRT suave */
+    --scanline: rgba(0, 0, 0, 0.5);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    cursor: crosshair; /* El cursor siempre es una mira */
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--term-green);
+    font-family: "Courier New", "Lucida Console", monospace; /* Tipografía terminal */
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    padding: 2rem;
+    position: relative;
+    text-shadow: var(--text-shadow);
+}
+
+/* ================= CCTV OVERLAYS (La "Cámara") ================= */
+
+/* Efecto Scanlines (Líneas de barrido) */
+body::before {
+    content: " ";
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.25) 50%
+    );
+    background-size: 100% 4px;
+    z-index: 999;
+    pointer-events: none;
+}
+
+/* Efecto Viñeta y "REC" */
+body::after {
+    content: "REC ● [CAM-04]";
+    position: fixed;
+    top: 20px;
+    left: 30px;
+    color: var(--alert-red);
+    font-weight: bold;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    animation: blink-rec 2s infinite;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+/* Marco de la cámara (Esquinas) */
+main {
+    border: 1px solid var(--term-dim);
+    min-height: 90vh;
+    padding: 2rem;
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto; /* No perfectamente centrado, ver abajo */
+    transform: translateX(-10px); /* Ligero desajuste intencional */
+    background: radial-gradient(circle, transparent 60%, #000 150%);
+}
+
+/* ================= TYPOGRAPHY & HEADINGS ================= */
+
+h1, h2 {
+    font-family: "Arial Narrow", sans-serif; /* Contraste grotesco */
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    font-weight: normal;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--term-dim);
+    display: inline-block;
+    padding-right: 20px;
+}
+
+h1 {
+    font-size: 2rem;
+    color: var(--term-green);
+    border-bottom: 2px solid var(--term-green);
+}
+
+p {
+    margin-bottom: 1.5rem;
+    max-width: 60ch; /* Lectura estrecha tipo log */
+}
+
+/* ================= HERO & SIGIL ================= */
+
+.hero {
+    text-align: center;
+    margin-bottom: 4rem;
+    padding-top: 4rem;
+}
+
+.sigil {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 2rem auto;
+    opacity: 0.8;
+}
+
+.sigil svg {
+    stroke: var(--term-green);
+    stroke-width: 1.5;
+    fill: none;
+    animation: slow-rotate 60s linear infinite; /* Rotación imperceptible */
+}
+
+.sigil svg line {
+    stroke: var(--alert-red); /* Líneas rojas dentro del sigilo */
+    opacity: 0.7;
+}
+
+.intro {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+/* ================= SECCIONES Y PISTAS (CLUES) ================= */
+
+section {
+    margin-bottom: 5rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--term-dim); /* Línea de "datos" a la izquierda */
+}
+
+.clue {
+    margin: 1rem 0;
+    font-size: 1.1rem;
+    position: relative;
+    width: fit-content;
+    outline: none;
+}
+
+/* Estado normal: Bloques negros censurados */
+.mask {
+    background-color: var(--term-green);
+    color: var(--bg-color);
+    padding: 0 4px;
+    font-family: monospace;
+    transition: opacity 0.1s steps(2, end);
+}
+
+.hidden-text {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--alert-red);
+    opacity: 0;
+    pointer-events: none;
+    font-weight: bold;
+}
+
+/* Interacción: Hover revela lo oculto de forma glitchy */
+.clue:hover .mask,
+.clue:focus .mask {
+    opacity: 0;
+}
+
+.clue:hover .hidden-text,
+.clue:focus .hidden-text {
+    opacity: 1;
+    animation: jitter 0.3s infinite;
+}
+
+/* ================= ARCHIVOS Y LISTAS ================= */
+
+ul {
+    list-style: none;
+    padding-left: 1rem;
+}
+
+li {
+    margin-bottom: 0.5rem;
+    opacity: 0.7;
+}
+
+li:before {
+    content: "> ";
+    color: var(--term-dim);
+}
+
+/* ================= INPUTS & FORMS ================= */
+
+input[type="text"] {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--term-green);
+    color: var(--term-green);
+    font-family: inherit;
+    font-size: 1.2rem;
+    padding: 0.5rem;
+    width: 250px;
+    outline: none;
+    transition: width 0.3s ease;
+}
+
+input[type="text"]:focus {
+    width: 300px;
+    background-color: rgba(175, 207, 165, 0.05);
+}
+
+button {
+    background: var(--term-green);
+    color: var(--bg-color);
+    border: none;
+    padding: 0.5rem 1.5rem;
+    font-family: inherit;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-left: 1rem;
+    transition: all 0.2s;
+}
+
+button:hover {
+    background: var(--alert-red);
+    color: var(--term-green);
+}
+
+.code-hints {
+    font-size: 0.8rem;
+    margin-top: 1rem;
+    color: var(--term-dim);
+    font-style: italic;
+}
+
+/* ================= BLOCKQUOTES (CONTRADICCIONES) ================= */
+
+.contradictions blockquote {
+    font-style: italic;
+    color: var(--term-dim);
+    margin: 1.5rem 0;
+    padding-left: 1rem;
+    border-left: 1px solid var(--alert-red);
+}
+
+.contradictions blockquote:nth-child(even) {
+    text-align: right; /* Voces discutiendo */
+    border-left: none;
+    border-right: 1px solid var(--term-green);
+    padding-right: 1rem;
+    color: var(--term-green);
+}
+
+/* ================= TIMER & OBSERVATION ================= */
+
+#countdown {
+    font-size: 3rem;
+    font-family: "Impact", sans-serif;
+    letter-spacing: 5px;
+    color: var(--term-dim);
+    opacity: 0.5;
+}
+
+.observation {
+    border: 1px dashed var(--alert-red);
+    padding: 1rem;
+}
+
+/* ================= ANIMACIONES Y GLITCHES ================= */
+
+.blink {
+    animation: blink-text 1.5s steps(2, start) infinite;
+    color: var(--alert-red);
+}
+
+@keyframes blink-rec {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+@keyframes blink-text {
+    to { visibility: hidden; }
+}
+
+@keyframes slow-rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes jitter {
+    0% { transform: translate(0,0); }
+    25% { transform: translate(1px, 1px); }
+    50% { transform: translate(-1px, 0); }
+    75% { transform: translate(0, -1px); }
+    100% { transform: translate(0,0); }
+}
+
+/* ================= FOOTER ================= */
+
+footer {
+    font-size: 0.7rem;
+    text-align: center;
+    color: var(--term-dim);
+    margin-top: 4rem;
+    border-top: 1px solid #111;
+    padding-top: 1rem;
+}
